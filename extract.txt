@@ -1,0 +1,29 @@
+import requests
+from bs4 import BeautifulSoup
+import json
+
+# 1. Fetch the chart page (replace URL with the actual open chart URL)
+url = 'https://tds-iitm.varkey.in/chart/line'
+resp = requests.get(url)
+
+# 2. Parse the chart data using BeautifulSoup or regex
+soup = BeautifulSoup(resp.text, 'html.parser')
+
+# 3. Extract assignment ID and values
+assignment_id = soup.find('input', {'name': 'assignment'})['value']
+
+values = {}
+# Example extraction logic based on chart structure
+for row in soup.select('.chart-data-row'):
+    date_code = row.select_one('.date').text.strip()
+    revenue = int(row.select_one('.revenue').text.strip().replace('$', '').replace(',', ''))
+    values[date_code] = revenue
+
+# 4. Save to report.json
+payload = {
+    "assignment": assignment_id,
+    "values": values
+}
+
+with open('report.json', 'w') as f:
+    json.dump(payload, f)
